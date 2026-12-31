@@ -156,7 +156,7 @@ export function ParentAssignmentsPage() {
         <legend>Include my questions</legend>
         {authored.length === 0 && <p className={styles.muted}>No saved questions yet.</p>}
         {authored.map((question) => (
-          <label key={question.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
+          <label key={question.id} className={styles.checkRow}>
             <input
               type="checkbox"
               checked={selectedAuthored.includes(question.id)}
@@ -164,7 +164,7 @@ export function ParentAssignmentsPage() {
                 setSelectedAuthored((current) => event.target.checked ? [...current, question.id] : current.filter((id) => id !== question.id));
               }}
             />
-            {question.prompt}
+            <span>{question.prompt}</span>
           </label>
         ))}
       </fieldset>
@@ -265,9 +265,9 @@ export function WorksheetsPage() {
           <label htmlFor="ws-count">Count</label>
           <input id="ws-count" type="number" min={1} max={30} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </div>
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
+        <label className={styles.checkRow}>
           <input type="checkbox" checked={includeKey} onChange={(e) => setIncludeKey(e.target.checked)} />
-          Include answer key
+          <span>Include answer key</span>
         </label>
         <button className={styles.btn} type="button" onClick={() => window.print()}>Print</button>
       </div>
@@ -335,31 +335,32 @@ export function ReportsPage() {
       <button className={`${styles.btn} no-print`} type="button" onClick={() => window.print()}>Print report</button>
       <p>{child ? `${child.display_name}, ${gradeLabel(child.grade_level)}` : 'Add a child to print a report.'}</p>
       <h2>Practice</h2>
-      <table>
-        <thead><tr><th>Skill</th><th>Record</th></tr></thead>
-        <tbody>
-          {mastery.map((row) => (
-            <tr key={row.skill_id}>
-              <td>{getSkill(row.skill_id)?.title ?? row.skill_id}</td>
-              <td>{masteryLabel(row.correct, row.attempts, row.target_pct)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {mastery.length === 0 && <p>No practice recorded yet.</p>}
+      <div className={styles.reportList}>
+        {mastery.map((row) => (
+          <article key={row.skill_id} className={styles.reportCard}>
+            <strong>{getSkill(row.skill_id)?.title ?? row.skill_id}</strong>
+            <p>{masteryLabel(row.correct, row.attempts, row.target_pct)}</p>
+          </article>
+        ))}
+      </div>
       <h2>Homework and tests</h2>
-      <table>
-        <thead><tr><th>Assignment</th><th>Type</th><th>Status</th><th>Score</th></tr></thead>
-        <tbody>
-          {history.map((row) => (
-            <tr key={row.assignmentId}>
-              <td>{row.title}</td>
-              <td>{row.kind}</td>
-              <td>{row.status}</td>
-              <td>{row.score == null ? '—' : `${row.score}%`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {history.length === 0 && <p>No assignments yet.</p>}
+      <div className={styles.reportList}>
+        <div className={styles.reportHead} aria-hidden="true">
+          <span>Assignment</span><span>Type</span><span>Status</span><span>Score</span>
+        </div>
+        {history.map((row) => (
+          <article key={row.assignmentId} className={`${styles.reportCard} ${styles.cols4}`}>
+            <strong>{row.title}</strong>
+            <div className={styles.reportMeta}>
+              <span>{row.kind}</span>
+              <span>{row.status.replace('_', ' ')}</span>
+              <span>{row.score == null ? 'No score yet' : `${row.score}%`}</span>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
