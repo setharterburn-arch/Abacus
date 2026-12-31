@@ -127,19 +127,36 @@ export function HomeworkListPage() {
 export function ProgressPage() {
   const { childToken } = useSession();
   const [mastery, setMastery] = useState<Array<{ skill_id: string; attempts: number; correct: number; target_pct: number }>>([]);
+  const [history, setHistory] = useState<Array<{ assignmentId: string; title: string; kind: string; score: number | null }>>([]);
   useEffect(() => {
     if (!childToken) return;
-    api<{ mastery: typeof mastery }>('/api/child/progress', { token: childToken }).then((data) => setMastery(data.mastery)).catch(() => undefined);
+    api<{ mastery: typeof mastery; history: typeof history }>('/api/child/progress', { token: childToken })
+      .then((data) => {
+        setMastery(data.mastery);
+        setHistory(data.history ?? []);
+      })
+      .catch(() => undefined);
   }, [childToken]);
   return (
     <div className={styles.stack}>
       <h1>Progress</h1>
+      <h2>Practice</h2>
       {mastery.length === 0 && <p>Practice a skill to start a record.</p>}
       <div className={styles.list}>
         {mastery.map((row) => (
           <div key={row.skill_id} className={styles.card}>
             <strong>{getSkill(row.skill_id)?.title ?? row.skill_id}</strong>
             <p>{masteryLabel(row.correct, row.attempts, row.target_pct)}</p>
+          </div>
+        ))}
+      </div>
+      <h2>Homework and tests</h2>
+      {history.length === 0 && <p>No submitted assignments yet.</p>}
+      <div className={styles.list}>
+        {history.map((row) => (
+          <div key={row.assignmentId} className={styles.card}>
+            <strong>{row.title}</strong>
+            <p>{row.kind} · {row.score ?? '—'}%</p>
           </div>
         ))}
       </div>

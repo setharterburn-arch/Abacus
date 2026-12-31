@@ -1,9 +1,9 @@
-import { generateQuestion } from '../../src/engine/catalog';
-import { answersEquivalent } from '../../src/engine/equivalence';
-import { toReviewQuestion } from '../../src/engine/question';
-import { readBearer, readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http';
-import { requireChild } from '../_lib/session';
-import { getServiceClient } from '../_lib/supabaseAdmin';
+import { generateQuestion } from '../../src/engine/catalog.js';
+import { answersEquivalent } from '../../src/engine/equivalence.js';
+import { toReviewQuestion } from '../../src/engine/question.js';
+import { readBearer, readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { requireChild } from '../_lib/session.js';
+import { getServiceClient } from '../_lib/supabaseAdmin.js';
 
 type Item =
   | { source: 'generator'; skillId: string; seed: number }

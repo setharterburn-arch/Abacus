@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS, generateQuestion } from '../src/engine/catalog';
-import { CLUSTERS } from '../src/engine/standards';
-import { answersEquivalent } from '../src/engine/equivalence';
-import { toPublicQuestion } from '../src/engine/question';
-import { expectedAnswer, questionIsCorrect } from '../src/engine/verify';
-import { uniqueEquivalent } from '../src/engine/equivalence';
+import { SKILLS, generateQuestion } from '../src/engine/catalog.js';
+import { CLUSTERS } from '../src/engine/standards.js';
+import { answersEquivalent } from '../src/engine/equivalence.js';
+import { toPublicQuestion } from '../src/engine/question.js';
+import { expectedAnswer, questionIsCorrect } from '../src/engine/verify.js';
+import { uniqueEquivalent } from '../src/engine/equivalence.js';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 

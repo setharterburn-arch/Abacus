@@ -1,7 +1,7 @@
-import { defineSkill } from '../defineSkill';
-import { buildChoices, fracLatex, latex } from '../helpers';
-import { Rational, gcd } from '../rational';
-import type { SkillDefinition } from '../types';
+import { defineSkill } from '../defineSkill.js';
+import { buildChoices, fracLatex, latex } from '../helpers.js';
+import { Rational, gcd } from '../rational.js';
+import type { SkillDefinition } from '../types.js';
 
 export const skillsG69: SkillDefinition[] = [
   defineSkill({

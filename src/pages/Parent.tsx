@@ -79,7 +79,18 @@ export function ParentAssignmentsPage() {
   const [kind, setKind] = useState<'homework' | 'test'>('homework');
   const [skillId, setSkillId] = useState(SKILLS[0].id);
   const [count, setCount] = useState(8);
+  const [authored, setAuthored] = useState<Array<{ id: string; prompt: string }>>([]);
+  const [selectedAuthored, setSelectedAuthored] = useState<string[]>([]);
+  const [existing, setExisting] = useState<Array<{ id: string; title: string; kind: string; child_id: string }>>([]);
   const [message, setMessage] = useState('');
+
+  const loadLists = async () => {
+    if (!supabase || !parent) return;
+    const questions = await supabase.from('abacus_authored_questions').select('id, prompt').eq('parent_id', parent.id).order('created_at', { ascending: false });
+    setAuthored(questions.data ?? []);
+    const assignments = await supabase.from('abacus_assignments').select('id, title, kind, child_id').eq('parent_id', parent.id).order('created_at', { ascending: false });
+    setExisting(assignments.data ?? []);
+  };
 
   useEffect(() => {
     if (!parentToken) return;
@@ -89,14 +100,22 @@ export function ParentAssignmentsPage() {
     });
   }, [parentToken]);
 
+  useEffect(() => { void loadLists(); }, [parent?.id]);
+
   const create = async (event: FormEvent) => {
     event.preventDefault();
     if (!supabase || !parent || !childId) return;
-    const items = Array.from({ length: count }, (_, i) => ({
+    const generated = Array.from({ length: count }, (_, i) => ({
       source: 'generator' as const,
       skillId,
       seed: Date.now() % 100000 + i * 17,
     }));
+    const custom = selectedAuthored.map((questionId) => ({ source: 'authored' as const, questionId }));
+    const items = [...generated, ...custom];
+    if (items.length === 0) {
+      setMessage('Add generated questions or a saved question.');
+      return;
+    }
     const { error } = await supabase.from('abacus_assignments').insert({
       parent_id: parent.id,
       child_id: childId,
@@ -105,9 +124,11 @@ export function ParentAssignmentsPage() {
       items,
     });
     setMessage(error ? error.message : 'Assignment created.');
+    if (!error) await loadLists();
   };
 
   return (
+    <div className={styles.stack}>
     <form className={styles.stack} onSubmit={create}>
       <h1>Assignments</h1>
       <div className={styles.field}>
@@ -130,10 +151,37 @@ export function ParentAssignmentsPage() {
           {SKILLS.map((skill) => <option key={skill.id} value={skill.id}>{gradeLabel(skill.grade)} · {skill.title}</option>)}
         </select>
       </div>
-      <div className={styles.field}><label htmlFor="assign-count">Question count</label><input id="assign-count" type="number" min={1} max={30} value={count} onChange={(e) => setCount(Number(e.target.value))} /></div>
+      <div className={styles.field}><label htmlFor="assign-count">Generated question count</label><input id="assign-count" type="number" min={0} max={30} value={count} onChange={(e) => setCount(Number(e.target.value))} /></div>
+      <fieldset className={styles.field}>
+        <legend>Include my questions</legend>
+        {authored.length === 0 && <p className={styles.muted}>No saved questions yet.</p>}
+        {authored.map((question) => (
+          <label key={question.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
+            <input
+              type="checkbox"
+              checked={selectedAuthored.includes(question.id)}
+              onChange={(event) => {
+                setSelectedAuthored((current) => event.target.checked ? [...current, question.id] : current.filter((id) => id !== question.id));
+              }}
+            />
+            {question.prompt}
+          </label>
+        ))}
+      </fieldset>
       <button className={styles.btn} type="submit">Create assignment</button>
       {message && <p>{message}</p>}
     </form>
+    <h2>Existing assignments</h2>
+    {existing.length === 0 && <p>No assignments yet.</p>}
+    <div className={styles.list}>
+      {existing.map((row) => (
+        <div key={row.id} className={styles.card}>
+          <strong>{row.title}</strong>
+          <p className={styles.muted}>{row.kind} · {children.find((child) => child.id === row.child_id)?.display_name ?? 'Child'}</p>
+        </div>
+      ))}
+    </div>
+    </div>
   );
 }
 
@@ -186,6 +234,7 @@ export function WorksheetsPage() {
   const [grade, setGrade] = useState<GradeLevel>(3);
   const [skillId, setSkillId] = useState(skillsForGrade(3)[0]?.id ?? SKILLS[0].id);
   const [count, setCount] = useState(10);
+  const [includeKey, setIncludeKey] = useState(true);
   const skills = skillsForGrade(grade);
   const questions = useMemo(
     () => Array.from({ length: count }, (_, i) => generateQuestion(skillId, 100 + i)),
@@ -216,6 +265,10 @@ export function WorksheetsPage() {
           <label htmlFor="ws-count">Count</label>
           <input id="ws-count" type="number" min={1} max={30} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </div>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 44 }}>
+          <input type="checkbox" checked={includeKey} onChange={(e) => setIncludeKey(e.target.checked)} />
+          Include answer key
+        </label>
         <button className={styles.btn} type="button" onClick={() => window.print()}>Print</button>
       </div>
       <h2>{getSkill(skillId)?.title}</h2>
@@ -228,7 +281,7 @@ export function WorksheetsPage() {
           </li>
         ))}
       </ol>
-      <section>
+      {includeKey && <section className="answer-key">
         <h2>Answer key</h2>
         <ol>
           {questions.map((question) => (
@@ -238,7 +291,7 @@ export function WorksheetsPage() {
             </li>
           ))}
         </ol>
-      </section>
+      </section>}
     </div>
   );
 }
@@ -248,6 +301,7 @@ export function ReportsPage() {
   const [children, setChildren] = useState<ChildRow[]>([]);
   const [childId, setChildId] = useState('');
   const [mastery, setMastery] = useState<Array<{ skill_id: string; attempts: number; correct: number; target_pct: number }>>([]);
+  const [history, setHistory] = useState<Array<{ assignmentId: string; title: string; kind: string; status: string; score: number | null }>>([]);
 
   useEffect(() => {
     if (!parentToken) return;
@@ -258,9 +312,14 @@ export function ReportsPage() {
   }, [parentToken]);
 
   useEffect(() => {
-    if (!supabase || !childId) return;
-    supabase.from('abacus_skill_mastery').select('*').eq('child_id', childId).then(({ data }) => setMastery(data ?? []));
-  }, [childId]);
+    if (!parentToken || !childId) return;
+    api<{ mastery: typeof mastery; history: typeof history }>(`/api/parent/report?childId=${encodeURIComponent(childId)}`, { token: parentToken })
+      .then((data) => {
+        setMastery(data.mastery);
+        setHistory(data.history);
+      })
+      .catch(() => undefined);
+  }, [childId, parentToken]);
 
   const child = children.find((row) => row.id === childId);
 
@@ -275,6 +334,7 @@ export function ReportsPage() {
       </div>
       <button className={`${styles.btn} no-print`} type="button" onClick={() => window.print()}>Print report</button>
       <p>{child ? `${child.display_name}, ${gradeLabel(child.grade_level)}` : 'Add a child to print a report.'}</p>
+      <h2>Practice</h2>
       <table>
         <thead><tr><th>Skill</th><th>Record</th></tr></thead>
         <tbody>
@@ -282,6 +342,20 @@ export function ReportsPage() {
             <tr key={row.skill_id}>
               <td>{getSkill(row.skill_id)?.title ?? row.skill_id}</td>
               <td>{masteryLabel(row.correct, row.attempts, row.target_pct)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h2>Homework and tests</h2>
+      <table>
+        <thead><tr><th>Assignment</th><th>Type</th><th>Status</th><th>Score</th></tr></thead>
+        <tbody>
+          {history.map((row) => (
+            <tr key={row.assignmentId}>
+              <td>{row.title}</td>
+              <td>{row.kind}</td>
+              <td>{row.status}</td>
+              <td>{row.score == null ? '—' : `${row.score}%`}</td>
             </tr>
           ))}
         </tbody>

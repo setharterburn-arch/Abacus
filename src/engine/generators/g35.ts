@@ -1,7 +1,7 @@
-import { defineSkill } from '../defineSkill';
-import { buildChoices, fracLatex, latex, nearbyInts, wrongFractions } from '../helpers';
-import { Rational, gcd, lcm } from '../rational';
-import type { SkillDefinition } from '../types';
+import { defineSkill } from '../defineSkill.js';
+import { buildChoices, fracLatex, latex, nearbyInts, plural, wrongFractions } from '../helpers.js';
+import { Rational, gcd, lcm } from '../rational.js';
+import type { SkillDefinition } from '../types.js';
 
 export const skillsG35: SkillDefinition[] = [
   defineSkill({
@@ -18,7 +18,7 @@ export const skillsG35: SkillDefinition[] = [
         type: 'input',
         prompt: `What is ${latex(`${a} \\times ${b}`)}?`,
         answer: String(a * b),
-        solutionSteps: [`${a} × ${b} means ${a} groups of ${b}.`, `${a} × ${b} = ${a * b}.`],
+        solutionSteps: [`${a} × ${b} means ${plural(a, 'group')} of ${b}.`, `${a} × ${b} = ${a * b}.`],
         hint: 'Use a known fact or skip-count.',
         meta: { a, b },
       };

@@ -1,4 +1,4 @@
-import type { VisualSpec } from './visualSpec';
+import type { VisualSpec } from './visualSpec.js';
 
 export type GradeLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 

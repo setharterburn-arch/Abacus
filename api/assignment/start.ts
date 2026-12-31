@@ -1,8 +1,9 @@
-import { generateQuestion, getSkill } from '../../src/engine/catalog';
-import { toPublicQuestion } from '../../src/engine/question';
-import { readBearer, readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http';
-import { requireChild } from '../_lib/session';
-import { getServiceClient } from '../_lib/supabaseAdmin';
+import { generateQuestion, getSkill } from '../../src/engine/catalog.js';
+import { toPublicQuestion } from '../../src/engine/question.js';
+import { readBearer, readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { buildReview } from '../_lib/review.js';
+import { requireChild } from '../_lib/session.js';
+import { getServiceClient } from '../_lib/supabaseAdmin.js';
 
 type Item =
   | { source: 'generator'; skillId: string; seed: number }
@@ -39,7 +40,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         .single();
     }
     if (attempt.data?.status === 'submitted') {
-      return send(res, 400, { error: 'This assignment is already submitted' });
+      const responses = await supabase
+        .from('abacus_attempt_responses')
+        .select('item_index, response, is_correct')
+        .eq('attempt_id', attempt.data.id);
+      const review = await buildReview(supabase, assignment.data.items as Item[], responses.data ?? [], child.grade_level);
+      return send(res, 200, {
+        submitted: true,
+        score: attempt.data.score_pct,
+        assignment: {
+          id: assignment.data.id,
+          title: assignment.data.title,
+          kind: assignment.data.kind,
+        },
+        review,
+      });
     }
 
     const items = assignment.data.items as Item[];

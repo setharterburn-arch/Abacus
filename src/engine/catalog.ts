@@ -1,8 +1,8 @@
-import { skillsK2 } from './generators/k2';
-import { skillsG35 } from './generators/g35';
-import { skillsG69 } from './generators/g69';
-import { expansionSkills } from './generators/expand';
-import type { GradeLevel, SkillDefinition } from './types';
+import { skillsK2 } from './generators/k2.js';
+import { skillsG35 } from './generators/g35.js';
+import { skillsG69 } from './generators/g69.js';
+import { expansionSkills } from './generators/expand.js';
+import type { GradeLevel, SkillDefinition } from './types.js';
 
 const BASE_SKILLS: SkillDefinition[] = [...skillsK2, ...skillsG35, ...skillsG69];
 export const SKILLS: SkillDefinition[] = [...BASE_SKILLS, ...expansionSkills(BASE_SKILLS)];

@@ -1,6 +1,6 @@
-import { createRng } from './rng';
-import { makeQuestion } from './question';
-import type { GradeLevel, Question, SkillDefinition } from './types';
+import { createRng } from './rng.js';
+import { makeQuestion } from './question.js';
+import type { GradeLevel, Question, SkillDefinition } from './types.js';
 
 export function defineSkill(
   spec: Omit<SkillDefinition, 'generate' | 'cluster'> & { cluster?: string } & {

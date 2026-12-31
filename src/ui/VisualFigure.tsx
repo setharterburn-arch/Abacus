@@ -1,38 +1,5 @@
-import type { VisualSpec } from '../engine/visualSpec';
+import { visualCaption, type VisualSpec } from '../engine/visualSpec';
 import styles from './visual.module.css';
-
-function labelFor(spec: VisualSpec): string {
-  switch (spec.kind) {
-    case 'count':
-      return `${spec.n} ${spec.shape}s to count`;
-    case 'tenframe':
-      return `Ten frame showing ${spec.n}`;
-    case 'baseten':
-      return `Base-ten blocks: ${spec.hundreds ?? 0} hundreds, ${spec.tens} tens, ${spec.ones} ones`;
-    case 'shape':
-      return `A ${spec.name}`;
-    case 'clock':
-      return `Clock showing ${spec.hour}:${String(spec.minute).padStart(2, '0')}`;
-    case 'coins':
-      return `Coins: ${spec.coins.join(', ')}`;
-    case 'numberline':
-      return `Number line from ${spec.min} to ${spec.max} with a mark at ${spec.mark}`;
-    case 'bars':
-      return `Bar graph of ${spec.labels.join(', ')}`;
-    case 'pictograph':
-      return `Picture graph with ${spec.count} ${spec.label}`;
-    case 'fraction':
-      return `Fraction model showing ${spec.n} of ${spec.d} equal parts`;
-    case 'array':
-      return `Array with ${spec.rows} rows and ${spec.cols} columns`;
-    case 'coordinate':
-      return `Coordinate plane with a point at (${spec.x}, ${spec.y})`;
-    case 'angle':
-      return `Angle measuring ${spec.deg} degrees`;
-    case 'compare':
-      return `Two groups: ${spec.left} and ${spec.right}`;
-  }
-}
 
 function CountSvg({ n, shape }: { n: number; shape: 'circle' | 'square' | 'star' }) {
   const cols = Math.min(5, Math.max(1, n));
@@ -182,7 +149,7 @@ function Bars({ labels, values }: { labels: string[]; values: number[] }) {
 }
 
 export function VisualFigure({ spec }: { spec: VisualSpec }) {
-  const label = labelFor(spec);
+  const label = visualCaption(spec);
   return (
     <figure className={styles.figure} aria-label={label}>
       {spec.kind === 'count' && <CountSvg n={spec.n} shape={spec.shape} />}

@@ -1,8 +1,8 @@
-import { defineSkill } from '../defineSkill';
-import { buildChoices, latex, nearbyInts } from '../helpers';
-import { CLUSTERS } from '../standards';
-import { Rational } from '../rational';
-import type { GradeLevel, Question, SkillDefinition } from '../types';
+import { defineSkill } from '../defineSkill.js';
+import { buildChoices, latex, nearbyInts, plural } from '../helpers.js';
+import { CLUSTERS } from '../standards.js';
+import { Rational } from '../rational.js';
+import type { GradeLevel, Question, SkillDefinition } from '../types.js';
 
 type Built = {
   type?: Question['type'];
@@ -58,7 +58,7 @@ function makeClusterSkill(grade: GradeLevel, cluster: string, title: string): Sk
 }
 
 function buildClusterItem(
-  rng: ReturnType<typeof import('../rng').createRng>,
+  rng: ReturnType<typeof import('../rng.js').createRng>,
   grade: GradeLevel,
   cluster: string,
   template: number,
@@ -108,7 +108,7 @@ function buildClusterItem(
   if (cluster === 'K.NBT.A') {
     const ones = rng.int(1, 9);
     return {
-      ...item('teen', { ones }, `What number is 1 ten and ${ones} ones?`, 10 + ones, ['1 ten is 10.', `10 + ${ones} = ${10 + ones}.`], 'A ten and ones make a teen number.'),
+      ...item('teen', { ones }, `What number is 1 ten and ${plural(ones, 'one')}?`, 10 + ones, ['1 ten is 10.', `10 + ${ones} = ${10 + ones}.`], 'A ten and ones make a teen number.'),
       visual: { kind: 'baseten' as const, tens: 1, ones },
     };
   }
@@ -156,7 +156,7 @@ function buildClusterItem(
     const tens = rng.int(1, hard ? 8 : 5);
     const ones = rng.int(0, 9);
     return {
-      ...item('tens', { tens, ones }, `How many tens are in ${tens * 10 + ones}?`, tens, [`${tens * 10 + ones} has ${tens} tens and ${ones} ones.`, `There are ${tens} tens.`], 'Look at the tens place.'),
+      ...item('tens', { tens, ones }, `How many tens are in ${tens * 10 + ones}?`, tens, [`${tens * 10 + ones} has ${plural(tens, 'ten')} and ${plural(ones, 'one')}.`, `There are ${plural(tens, 'ten')}.`], 'Look at the tens place.'),
       visual: { kind: 'baseten' as const, tens, ones },
     };
   }
@@ -191,7 +191,7 @@ function buildClusterItem(
       return item('quotient', { a: a * b, b }, `What is ${a * b} ÷ ${b}?`, a, [`${b} × ${a} = ${a * b}.`, `So ${a * b} ÷ ${b} = ${a}.`], 'Use the related multiplication fact.');
     }
     return {
-      ...item('product', { a, b }, template === 2 ? `${name} has ${a} bags with ${b} marbles in each. How many marbles?` : `What is ${a} × ${b}?`, a * b, [`${a} groups of ${b}.`, `${a} × ${b} = ${a * b}.`], 'Multiply.'),
+      ...item('product', { a, b }, template === 2 ? `${name} has ${plural(a, 'bag')} with ${plural(b, 'marble')} in each. How many marbles?` : `What is ${a} × ${b}?`, a * b, [`${plural(a, 'group')} of ${b}.`, `${a} × ${b} = ${a * b}.`], 'Multiply.'),
       visual: grade <= 3 ? { kind: 'array' as const, rows: a, cols: b } : undefined,
     };
   }

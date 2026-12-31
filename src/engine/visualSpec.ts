@@ -13,3 +13,37 @@ export type VisualSpec =
   | { kind: 'coordinate'; x: number; y: number; max?: number }
   | { kind: 'angle'; deg: number }
   | { kind: 'compare'; left: number; right: number };
+
+/** Captions describe the figure only. They must not state the answer. */
+export function visualCaption(spec: VisualSpec): string {
+  switch (spec.kind) {
+    case 'count':
+      return 'Objects to count';
+    case 'tenframe':
+      return 'Ten frame';
+    case 'baseten':
+      return 'Base-ten blocks';
+    case 'shape':
+      return 'Shape';
+    case 'clock':
+      return 'Clock';
+    case 'coins':
+      return 'Coins';
+    case 'numberline':
+      return 'Number line';
+    case 'bars':
+      return 'Bar graph';
+    case 'pictograph':
+      return 'Picture graph';
+    case 'fraction':
+      return 'Fraction model';
+    case 'array':
+      return 'Array';
+    case 'coordinate':
+      return 'Coordinate plane';
+    case 'angle':
+      return 'Angle';
+    case 'compare':
+      return 'Two groups to compare';
+  }
+}

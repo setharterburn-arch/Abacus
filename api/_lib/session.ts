@@ -1,5 +1,5 @@
-import { getServiceClient } from './supabaseAdmin';
-import { hashToken } from './crypto';
+import { getServiceClient } from './supabaseAdmin.js';
+import { hashToken } from './crypto.js';
 
 export async function requireChild(token: string | null) {
   if (!token) return null;

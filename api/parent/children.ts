@@ -1,6 +1,6 @@
-import { hashPin } from '../_lib/crypto';
-import { readBearer, readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http';
-import { getParentFromJwt, getServiceClient } from '../_lib/supabaseAdmin';
+import { hashPin } from '../_lib/crypto.js';
+import { readBearer, readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { getParentFromJwt, getServiceClient } from '../_lib/supabaseAdmin.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {

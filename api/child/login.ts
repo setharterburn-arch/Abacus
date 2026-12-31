@@ -1,6 +1,6 @@
-import { hashToken, randomToken, verifyPin } from '../_lib/crypto';
-import { readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http';
-import { getServiceClient } from '../_lib/supabaseAdmin';
+import { hashToken, randomToken, verifyPin } from '../_lib/crypto.js';
+import { readJson, send, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { getServiceClient } from '../_lib/supabaseAdmin.js';
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 5;

@@ -1,6 +1,6 @@
-import { defineSkill } from '../defineSkill';
-import { buildChoices, fracLatex, latex, nearbyInts } from '../helpers';
-import type { SkillDefinition } from '../types';
+import { defineSkill } from '../defineSkill.js';
+import { buildChoices, fracLatex, latex, nearbyInts, plural } from '../helpers.js';
+import type { SkillDefinition } from '../types.js';
 
 const SHAPES_2D = ['circle', 'triangle', 'square', 'rectangle', 'hexagon'] as const;
 const SHAPES_3D = ['cube', 'sphere', 'cone', 'cylinder'] as const;
@@ -29,7 +29,7 @@ export const skillsK2: SkillDefinition[] = [
         prompt: 'How many objects are shown?',
         answer: String(n),
         options: buildChoices(rng, String(n), nearbyInts(rng, n, 3, 3).map(String)),
-        solutionSteps: ['Count each object once.', `There are ${n} objects.`],
+        solutionSteps: ['Count each object once.', `There are ${plural(n, 'object')}.`],
         hint: 'Touch each object as you count.',
         meta: { n },
         visual: { kind: 'count', n, shape },
@@ -255,7 +255,7 @@ export const skillsK2: SkillDefinition[] = [
         prompt: `How many tens are in ${n}?`,
         answer: String(tens),
         accepted: [`${tens} tens`],
-        solutionSteps: [`${n} = ${tens * 10} + ${ones}.`, `There are ${tens} tens.`],
+        solutionSteps: [`${n} = ${tens * 10} + ${ones}.`, `There are ${plural(tens, 'ten')}.`],
         hint: 'The tens digit tells how many tens.',
         meta: { n, ask: 'tens' },
       };

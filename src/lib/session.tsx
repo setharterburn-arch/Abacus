@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from './api';
 import { supabase } from './supabase';
 
@@ -46,21 +46,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [childToken, setChildToken] = useState<string | null>(storedChild?.token ?? null);
   const [child, setChild] = useState<ChildProfile | null>(storedChild?.child ?? null);
 
-  const refreshParent = async () => {
-    if (!supabase) {
-      setParent(null);
-      setParentToken(null);
-      return;
-    }
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token ?? null;
-    setParentToken(token);
-    if (!token) {
-      setParent(null);
-      return;
-    }
-    const boot = await api<{ parent: ParentProfile }>('/api/parent/bootstrap', { method: 'POST', token, body: {} });
-    setParent(boot.parent);
+  const inflight = useRef<Promise<void> | null>(null);
+  const refreshParent = () => {
+    if (inflight.current) return inflight.current;
+    inflight.current = (async () => {
+      if (!supabase) {
+        setParent(null);
+        setParentToken(null);
+        return;
+      }
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token ?? null;
+      setParentToken(token);
+      if (!token) {
+        setParent(null);
+        return;
+      }
+      const boot = await api<{ parent: ParentProfile }>('/api/parent/bootstrap', { method: 'POST', token, body: {} });
+      setParent(boot.parent);
+    })().finally(() => {
+      inflight.current = null;
+    });
+    return inflight.current;
   };
 
   useEffect(() => {

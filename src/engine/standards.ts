@@ -1,4 +1,4 @@
-import type { GradeLevel } from './types';
+import type { GradeLevel } from './types.js';
 
 export interface ClusterStandard {
   grade: GradeLevel;

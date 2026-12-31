@@ -1,6 +1,6 @@
-import { answersEquivalent } from './equivalence';
-import { Rational, gcd, lcm } from './rational';
-import type { Question, QuestionMeta } from './types';
+import { answersEquivalent } from './equivalence.js';
+import { Rational, gcd, lcm } from './rational.js';
+import type { Question, QuestionMeta } from './types.js';
 
 function num(meta: QuestionMeta, key: string): number {
   const value = meta[key];

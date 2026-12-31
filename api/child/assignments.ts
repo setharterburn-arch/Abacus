@@ -1,6 +1,6 @@
-import { readBearer, send, type ApiRequest, type ApiResponse } from '../_lib/http';
-import { requireChild } from '../_lib/session';
-import { getServiceClient } from '../_lib/supabaseAdmin';
+import { readBearer, send, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { requireChild } from '../_lib/session.js';
+import { getServiceClient } from '../_lib/supabaseAdmin.js';
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });

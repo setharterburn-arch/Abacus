@@ -1,4 +1,4 @@
-import { Rational } from './rational';
+import { Rational } from './rational.js';
 
 function normalizeText(value: unknown): string {
   return String(value ?? '')

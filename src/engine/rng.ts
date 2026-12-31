@@ -1,4 +1,4 @@
-import type { Rng } from './types';
+import type { Rng } from './types.js';
 
 export function hashSeed(input: string | number): number {
   const str = String(input);

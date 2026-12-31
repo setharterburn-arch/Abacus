@@ -1,6 +1,6 @@
-import { answersEquivalent, uniqueEquivalent } from './equivalence';
-import { Rational } from './rational';
-import type { Rng } from './types';
+import { answersEquivalent, uniqueEquivalent } from './equivalence.js';
+import { Rational } from './rational.js';
+import type { Rng } from './types.js';
 
 export function latex(expr: string): string {
   return `$${expr}$`;
@@ -71,4 +71,8 @@ export function ensureSteps(steps: string[] | undefined): string[] {
 
 export function gradeLabel(grade: number): string {
   return grade === 0 ? 'Kindergarten' : `Grade ${grade}`;
+}
+
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
 }

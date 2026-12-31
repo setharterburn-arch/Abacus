@@ -1,5 +1,5 @@
-import { ensureSteps } from './helpers';
-import type { GradeLevel, PublicQuestion, Question, ReviewQuestion } from './types';
+import { ensureSteps } from './helpers.js';
+import type { GradeLevel, PublicQuestion, Question, ReviewQuestion } from './types.js';
 
 export function makeQuestion(input: {
   skillId: string;

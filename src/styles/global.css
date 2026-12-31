@@ -36,4 +36,5 @@ button, input, select, textarea { font: inherit; }
 @media print {
   header, nav, .no-print { display: none !important; }
   body { background: white; color: black; }
+  .answer-key { break-before: page; page-break-before: always; }
 }

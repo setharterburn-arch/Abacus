@@ -17,8 +17,20 @@ export function HomeworkRunPage({ assignmentId }: { assignmentId: string }) {
 
   useEffect(() => {
     if (!childToken) return;
-    api<{ questions: PublicQuestion[] }>('/api/assignment/start', { token: childToken, body: { assignmentId } })
-      .then((data) => setQuestions(data.questions))
+    api<{
+      submitted?: boolean;
+      score?: number;
+      questions?: PublicQuestion[];
+      review?: Array<ReviewQuestion & { response: string; isCorrect: boolean }>;
+    }>('/api/assignment/start', { token: childToken, body: { assignmentId } })
+      .then((data) => {
+        if (data.submitted && data.review) {
+          setScore(data.score ?? null);
+          setReview(data.review);
+          return;
+        }
+        setQuestions(data.questions ?? []);
+      })
       .catch((err) => setError(err.message));
   }, [assignmentId, childToken]);
 
