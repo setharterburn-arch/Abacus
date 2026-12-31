@@ -13,6 +13,7 @@ export function makeQuestion(input: {
   solutionSteps: string[];
   hint?: string;
   meta?: Question['meta'];
+  visual?: Question['visual'];
 }): Question {
   const type = input.type ?? 'input';
   const item: Question = {
@@ -26,6 +27,7 @@ export function makeQuestion(input: {
     solutionSteps: ensureSteps(input.solutionSteps),
     hint: input.hint || 'Work one step at a time.',
     meta: input.meta ?? {},
+    visual: input.visual,
   };
   if (type === 'mc') {
     item.options = input.options ?? [item.answer];
@@ -41,6 +43,7 @@ export function toPublicQuestion(question: Question, extras: Partial<PublicQuest
     type: question.type,
     prompt: question.prompt,
     hint: question.hint,
+    visual: question.visual,
     ...extras,
   };
   if (question.type === 'mc') pub.options = question.options;

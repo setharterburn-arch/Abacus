@@ -5,7 +5,7 @@ import { QuestionCard } from '../ui/QuestionCard';
 import { MathText } from '../ui/MathText';
 import styles from '../ui/ui.module.css';
 
-const SAMPLE = SKILLS.filter((skill) => skill.grade <= 2).slice(0, 5);
+const SAMPLE = SKILLS.filter((skill) => skill.grade <= 2 && skill.generate(3).visual).slice(0, 5);
 
 export function TrySamplePage() {
   const [index, setIndex] = useState(0);

@@ -18,18 +18,21 @@ export const skillsK2: SkillDefinition[] = [
     topic: 'Counting',
     title: 'Count objects to 10',
     standard: 'K.CC.B.5',
+    cluster: 'K.CC.B',
+    visualRequired: true,
     summary: 'Count a small set and tell how many.',
     build(rng) {
       const n = rng.int(1, 10);
-      const marks = Array.from({ length: n }, () => '#').join(' ');
+      const shape = rng.pick(['circle', 'square', 'star'] as const);
       return {
         type: 'mc',
-        prompt: `How many marks are shown?\n${marks}`,
+        prompt: 'How many objects are shown?',
         answer: String(n),
         options: buildChoices(rng, String(n), nearbyInts(rng, n, 3, 3).map(String)),
-        solutionSteps: [`Count each mark once: ${marks}.`, `There are ${n} marks.`],
-        hint: 'Touch each mark as you count.',
+        solutionSteps: ['Count each object once.', `There are ${n} objects.`],
+        hint: 'Touch each object as you count.',
         meta: { n },
+        visual: { kind: 'count', n, shape },
       };
     },
   }),
@@ -39,6 +42,7 @@ export const skillsK2: SkillDefinition[] = [
     topic: 'Counting',
     title: 'Numbers that come next',
     standard: 'K.CC.A.2',
+    cluster: 'K.CC.A',
     summary: 'Name the number that comes after a given number.',
     build(rng) {
       const n = rng.int(0, 19);
@@ -58,6 +62,7 @@ export const skillsK2: SkillDefinition[] = [
     topic: 'Number Sense',
     title: 'Compare numbers to 10',
     standard: 'K.CC.C.7',
+    cluster: 'K.CC.C',
     summary: 'Tell which of two numbers is greater.',
     build(rng) {
       const a = rng.int(0, 10);
@@ -81,6 +86,7 @@ export const skillsK2: SkillDefinition[] = [
     topic: 'Addition',
     title: 'Add within 10',
     standard: 'K.OA.A.5',
+    cluster: 'K.OA.A',
     summary: 'Add two numbers with sums to 10.',
     build(rng) {
       const a = rng.int(0, 9);
@@ -125,6 +131,8 @@ export const skillsK2: SkillDefinition[] = [
     topic: 'Geometry',
     title: 'Name 2D shapes',
     standard: 'K.G.A.2',
+    cluster: 'K.G.A',
+    visualRequired: true,
     summary: 'Identify common flat shapes.',
     build(rng) {
       const shape = rng.pick(SHAPES_2D);
@@ -143,6 +151,7 @@ export const skillsK2: SkillDefinition[] = [
         solutionSteps: [`Look at the number of sides and whether they are equal.`, `A shape with ${sides[shape]} is a ${shape}.`],
         hint: 'Count the sides.',
         meta: { shape },
+        visual: { kind: 'shape', name: shape },
       };
     },
   }),
@@ -152,6 +161,7 @@ export const skillsK2: SkillDefinition[] = [
     topic: 'Place Value',
     title: 'Teen numbers as ten and ones',
     standard: 'K.NBT.A.1',
+    cluster: 'K.NBT.A',
     summary: 'Compose 11-19 from a ten and ones.',
     build(rng) {
       const ones = rng.int(1, 9);
@@ -268,6 +278,7 @@ export const skillsK2: SkillDefinition[] = [
         solutionSteps: ['When the minute hand is on 12, the time is an exact hour.', `The hour hand on ${hour} means ${hour}:00.`],
         hint: 'The minute hand on 12 means o\'clock.',
         meta: { hour },
+        visual: { kind: 'clock', hour, minute: 0 },
       };
     },
   }),
@@ -393,6 +404,7 @@ export const skillsK2: SkillDefinition[] = [
         ],
         hint: 'Add the cent value of each coin.',
         meta: { coins: chosen.map((c) => c.cents).join(',') },
+        visual: { kind: 'coins', coins: chosen.map((c) => c.name) },
       };
     },
   }),
@@ -459,6 +471,7 @@ export const skillsK2: SkillDefinition[] = [
         solutionSteps: [`Add ${cols} a total of ${rows} times, or multiply.`, `${rows} × ${cols} = ${rows * cols}.`],
         hint: 'Rows times columns gives the total.',
         meta: { rows, cols },
+        visual: { kind: 'array', rows, cols },
       };
     },
   }),
@@ -485,6 +498,7 @@ export const skillsK2: SkillDefinition[] = [
         solutionSteps: [`Match the faces and edges to a solid.`, `The shape is a ${shape}.`],
         hint: 'Look at the bases and whether there is a point.',
         meta: { shape },
+        visual: { kind: 'shape', name: shape },
       };
     },
   }),

@@ -1,0 +1,24 @@
+.figure {
+  margin: 0 0 12px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.svg {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  margin: 0 auto;
+}
+.caption {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

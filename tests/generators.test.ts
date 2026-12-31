@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SKILLS, generateQuestion } from '../src/engine/catalog';
+import { CLUSTERS } from '../src/engine/standards';
 import { answersEquivalent } from '../src/engine/equivalence';
 import { toPublicQuestion } from '../src/engine/question';
 import { expectedAnswer, questionIsCorrect } from '../src/engine/verify';
@@ -18,6 +19,13 @@ describe('generator catalog', () => {
   it('has unique skill ids', () => {
     const ids = SKILLS.map((skill) => skill.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('covers every Common Core cluster in the standards map', () => {
+    const covered = new Set(SKILLS.map((skill) => skill.cluster));
+    for (const cluster of CLUSTERS) {
+      expect(covered.has(cluster.cluster), cluster.cluster).toBe(true);
+    }
   });
 });
 
@@ -38,6 +46,14 @@ describe.each(SKILLS.map((skill) => [skill.id, skill] as const))('skill %s', (id
       expect(pub).not.toHaveProperty('answer');
       expect(pub).not.toHaveProperty('solutionSteps');
       expect(JSON.stringify(pub)).not.toContain('"answer"');
+
+      const skill = SKILLS.find((item) => item.id === id);
+      if (skill?.visualRequired || (first.grade <= 2 && first.visual)) {
+        expect(first.visual).toBeDefined();
+      }
+      if (first.visual) {
+        expect(JSON.stringify(generateQuestion(id, seed).visual)).toBe(JSON.stringify(first.visual));
+      }
 
       if (first.type === 'mc') {
         expect(first.options).toBeDefined();

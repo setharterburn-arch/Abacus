@@ -1,3 +1,5 @@
+import type { VisualSpec } from './visualSpec';
+
 export type GradeLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type QuestionType = 'mc' | 'input';
@@ -16,6 +18,7 @@ export interface Question {
   solutionSteps: string[];
   hint: string;
   meta: QuestionMeta;
+  visual?: VisualSpec;
 }
 
 export interface PublicQuestion {
@@ -26,6 +29,7 @@ export interface PublicQuestion {
   prompt: string;
   hint: string;
   options?: string[];
+  visual?: VisualSpec;
   itemIndex?: number;
   source?: 'generator' | 'authored';
   authoredId?: string;
@@ -44,6 +48,8 @@ export interface SkillDefinition {
   title: string;
   standard: string;
   summary: string;
+  cluster: string;
+  visualRequired?: boolean;
   generate: (seed: number) => Question;
 }
 

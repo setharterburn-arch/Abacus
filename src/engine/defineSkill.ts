@@ -3,7 +3,7 @@ import { makeQuestion } from './question';
 import type { GradeLevel, Question, SkillDefinition } from './types';
 
 export function defineSkill(
-  spec: Omit<SkillDefinition, 'generate'> & {
+  spec: Omit<SkillDefinition, 'generate' | 'cluster'> & { cluster?: string } & {
     build: (rng: ReturnType<typeof createRng>, seed: number) => {
       type?: Question['type'];
       prompt: string;
@@ -13,9 +13,16 @@ export function defineSkill(
       solutionSteps: string[];
       hint?: string;
       meta?: Question['meta'];
+      visual?: Question['visual'];
     };
   },
 ): SkillDefinition {
+
+function clusterFromStandard(standard: string): string {
+  const parts = standard.split('.');
+  if (parts[0]?.includes('-')) return parts.slice(0, 2).join('.');
+  return parts.slice(0, 3).join('.');
+}
   return {
     id: spec.id,
     grade: spec.grade,
@@ -23,6 +30,8 @@ export function defineSkill(
     title: spec.title,
     standard: spec.standard,
     summary: spec.summary,
+    cluster: spec.cluster ?? clusterFromStandard(spec.standard),
+    visualRequired: spec.visualRequired,
     generate(seed: number) {
       const rng = createRng(`${spec.id}:${seed}`);
       const built = spec.build(rng, seed);

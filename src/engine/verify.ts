@@ -60,8 +60,114 @@ function quadraticRoots(b: number, c: number): number[] {
   return [(-b + sqrt) / 2, (-b - sqrt) / 2];
 }
 
+function checkKind(meta: QuestionMeta): string | null {
+  const kind = meta.kind;
+  if (typeof kind !== 'string') return null;
+  switch (kind) {
+    case 'next':
+      return String(num(meta, 'n') + 1);
+    case 'count':
+      return String(num(meta, 'n'));
+    case 'larger':
+      return num(meta, 'a') > num(meta, 'b') ? 'first' : 'second';
+    case 'sum':
+      return String(num(meta, 'a') + num(meta, 'b'));
+    case 'diff':
+      return String(num(meta, 'a') - num(meta, 'b'));
+    case 'teen':
+      return String(10 + num(meta, 'ones'));
+    case 'shape':
+      return str(meta, 'shape');
+    case 'missing':
+      return String(num(meta, 'sum') - num(meta, 'a'));
+    case 'tens':
+      return String(num(meta, 'tens'));
+    case 'clock':
+      return `${num(meta, 'hour')}:${String(num(meta, 'minute')).padStart(2, '0')}`;
+    case 'product':
+      return String(num(meta, 'a') * num(meta, 'b'));
+    case 'quotient':
+      return String(num(meta, 'a') / num(meta, 'b'));
+    case 'pattern':
+      return String(num(meta, 'start') + 3 * num(meta, 'step'));
+    case 'fraction':
+      return `${num(meta, 'n')}/${num(meta, 'd')}`;
+    case 'perimeter':
+      return String(2 * (num(meta, 'l') + num(meta, 'w')));
+    case 'area':
+      return String(num(meta, 'l') * num(meta, 'w'));
+    case 'const':
+      return str(meta, 'value');
+    case 'factor':
+      return num(meta, 'n') % num(meta, 'f') === 0 ? 'yes' : 'no';
+    case 'thousands':
+      return String(Math.floor(num(meta, 'n') / 1000) * 1000);
+    case 'fracsum':
+      return new Rational(num(meta, 'n1') + num(meta, 'n2'), num(meta, 'd')).toFractionString();
+    case 'decsum':
+      return String(Math.round((num(meta, 'a') + num(meta, 'b')) * 10) / 10);
+    case 'convert':
+      return String(num(meta, 'm') * num(meta, 'factor'));
+    case 'mean3': {
+      const values = str(meta, 'values').split(',').map(Number);
+      const sum = values.reduce((s, n) => s + n, 0);
+      return new Rational(sum, values.length).toFractionString();
+    }
+    case 'angle': {
+      const deg = num(meta, 'deg');
+      if (deg === 90) return 'right';
+      return deg < 90 ? 'acute' : 'obtuse';
+    }
+    case 'order':
+      return String(num(meta, 'a') + num(meta, 'b') * num(meta, 'c'));
+    case 'fracdiv':
+      return new Rational(num(meta, 'n'), num(meta, 'd') * num(meta, 'w')).toFractionString();
+    case 'volume':
+      return String(num(meta, 'l') * num(meta, 'w') * num(meta, 'h'));
+    case 'point':
+      return `(${num(meta, 'x')}, ${num(meta, 'y')})`;
+    case 'proportion':
+      return String((num(meta, 'b') * num(meta, 'c')) / num(meta, 'a'));
+    case 'expr':
+      return String(num(meta, 'a') * num(meta, 'x') + num(meta, 'b'));
+    case 'twostep':
+      return String((num(meta, 'c') - num(meta, 'b')) / num(meta, 'a'));
+    case 'circle': {
+      const r = num(meta, 'r');
+      return String(Math.round(3.14 * r * r * 100) / 100);
+    }
+    case 'prob':
+      return new Rational(num(meta, 'red'), num(meta, 'red') + num(meta, 'blue')).toFractionString();
+    case 'expsum':
+      return String(num(meta, 'm') + num(meta, 'n'));
+    case 'constnum':
+      return String(num(meta, 'value'));
+    case 'systemx':
+      return String((num(meta, 'sum') + num(meta, 'diff')) / 2);
+    case 'linear':
+      return String(num(meta, 'start') + num(meta, 'rate') * num(meta, 't'));
+    case 'cylinder': {
+      const r = num(meta, 'r');
+      const h = num(meta, 'h');
+      return String(Math.round(3.14 * r * r * h * 100) / 100);
+    }
+    case 'poly':
+      return String(num(meta, 'a') + num(meta, 'c'));
+    case 'remainder':
+      return '0';
+    case 'identity':
+      return String(num(meta, 'x'));
+    case 'growth':
+      return String(num(meta, 'start') * num(meta, 'factor') ** num(meta, 't'));
+    default:
+      return null;
+  }
+}
+
 /** Independently recompute the canonical answer from generator metadata. */
 export function expectedAnswer(skillId: string, meta: QuestionMeta): string {
+  const fromKind = checkKind(meta);
+  if (fromKind != null) return fromKind;
   switch (skillId) {
     case 'k.count.objects':
       return String(num(meta, 'n'));

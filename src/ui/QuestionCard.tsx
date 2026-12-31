@@ -1,4 +1,5 @@
 import { MathText } from './MathText';
+import { VisualFigure } from './VisualFigure';
 import styles from './ui.module.css';
 import type { PublicQuestion } from '../engine/types';
 
@@ -15,6 +16,7 @@ export function QuestionCard({
 }) {
   return (
     <div className={styles.card}>
+      {question.visual ? <VisualFigure spec={question.visual} /> : null}
       <p><MathText text={question.prompt} /></p>
       {question.type === 'mc' ? (
         <div>
